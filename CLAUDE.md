@@ -1,11 +1,13 @@
 # MarCat
 
-Interview-prep storefront prototype. The owner must be able to explain and rebuild every piece, so the process matters as much as the result.
+Storefront prototype, built as a learning and portfolio project. The owner must be able to explain and rebuild every piece, so the process matters as much as the result.
 
 ## Working agreement
 
 - Set up tooling **one step at a time**: one tool or config per step, one commit per step.
+- Before a step starts, the owner asks their questions; write files only after they say go.
 - For each step: explain every file and option, then quiz the owner. Move to the next step only after they say it is clear.
+- Show the full diff and get the owner's approval before every commit or amend, auto mode included.
 - Each step also adds a section to this file (conventions + reasons) and a detailed walkthrough in `docs/setup/`.
 - Commits follow Conventional Commits. Work on a branch; `main` accepts rebase-merged PRs only.
 
@@ -21,3 +23,8 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - The root `package.json` is `private` and `type: module`: config files use `import`/`export`.
 - `pnpm-lock.yaml` is committed; CI installs with `--frozen-lockfile`.
 - `plans/` is git-ignored on purpose: private interview notes stay out of the public repo.
+
+### 2. EditorConfig — [docs/setup/02-editorconfig.md](docs/setup/02-editorconfig.md)
+
+- `.editorconfig` is the single source for indentation, line endings (LF), charset and final newline across all file types, including C# and Razor (4 spaces).
+- Prettier reads it: keep indent, line-ending and line-length settings out of the Prettier config.
