@@ -28,3 +28,8 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 
 - `.editorconfig` is the single source for indentation, line endings (LF), charset and final newline across all file types, including C# and Razor (4 spaces).
 - Prettier reads it: keep indent, line-ending and line-length settings out of the Prettier config.
+
+### 3. Prettier — [docs/setup/03-prettier.md](docs/setup/03-prettier.md)
+
+- Formatting is Prettier's job; never hand-format or argue style. Run `pnpm format` before committing; CI runs `pnpm format:check`.
+- `prettier.config.js` holds only options EditorConfig can't express (`singleQuote`). Line length is 100, set in `.editorconfig`.
