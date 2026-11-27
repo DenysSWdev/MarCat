@@ -1,0 +1,19 @@
+# Private notes (not part of the repo)
+plans
+
+# Dependencies
+node_modules
+
+# Build output and caches
+dist
+coverage
+*.tsbuildinfo
+.eslintcache
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
