@@ -33,3 +33,10 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 
 - Formatting is Prettier's job; never hand-format or argue style. Run `pnpm format` before committing; CI runs `pnpm format:check`.
 - `prettier.config.js` holds only options EditorConfig can't express (`singleQuote`). Line length is 100, set in `.editorconfig`.
+
+### 4. ESLint — [docs/setup/04-eslint.md](docs/setup/04-eslint.md)
+
+- Flat config in `eslint.config.js`: core recommended + typescript-eslint `strict` and `stylistic`. Fix lint errors; disable a rule inline only with a comment saying why.
+- `pnpm lint` fails on warnings too (`--max-warnings=0`).
+- ESLint 10 (9 is EOL). TypeScript stays on 6.0 until typescript-eslint supports 7.
+- ESLint ignores are in `globalIgnores`; it does not read `.gitignore`.
