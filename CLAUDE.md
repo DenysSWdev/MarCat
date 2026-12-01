@@ -40,3 +40,4 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - `pnpm lint` fails on warnings too (`--max-warnings=0`).
 - ESLint 10 (9 is EOL). TypeScript stays on 6.0 until typescript-eslint supports 7.
 - ESLint ignores are in `globalIgnores`; it does not read `.gitignore`.
+- React hooks rules (`eslint-plugin-react-hooks`, React team) apply to `.js/.jsx/.ts/.tsx` under `apps/` and `packages/`: custom hooks in `.ts` files count too.
