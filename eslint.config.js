@@ -1,6 +1,7 @@
 // @ts-check
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
@@ -19,5 +20,12 @@ export default defineConfig(
       // Always === / !==. Loose == converts types first ('0' == 0 is true).
       eqeqeq: ['error', 'always'],
     },
+  },
+
+  // React hooks: components (.jsx/.tsx) and custom hooks (often plain .ts, e.g. useBasket.ts).
+  // Only app and package code; root config files have no React.
+  {
+    files: ['{apps,packages}/**/*.{js,jsx,ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended],
   },
 );

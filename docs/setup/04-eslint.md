@@ -1,6 +1,6 @@
 # Step 4 — ESLint
 
-Split into three parts, one commit each: **4a** ESLint + TypeScript, **4b** React hooks + accessibility, **4c** peace with Prettier.
+Split into four parts, one commit each: **4a** ESLint + TypeScript, **4b** React hooks, **4c** accessibility, **4d** peace with Prettier.
 
 ## What linting is
 
@@ -95,3 +95,57 @@ pnpm lint
 2. Why do we need the `typescript-eslint` package at all? What can't plain ESLint do?
 3. A file `apps/storefront/dist/index.js` exists. Will ESLint lint it, and why?
 4. What does `--max-warnings=0` change, and why is it useful in CI?
+
+## 4b — React hooks (`eslint-plugin-react-hooks`)
+
+### Why
+
+Hooks (`useState`, `useEffect`, custom `useBasket`) only work if React can match them by **call order**: on every render, the same hooks in the same order. A hook inside an `if`, a loop or after an early `return` breaks that silently. The plugin is maintained by the React team and encodes their rules.
+
+### Config
+
+```js
+{
+  files: ['{apps,packages}/**/*.{js,jsx,ts,tsx}'],
+  extends: [reactHooks.configs.flat.recommended],
+},
+```
+
+- A **second config object**: for files under `apps/` or `packages/`, ESLint applies the first object (core + TS rules) **and** this one.
+- `.ts` too, not only `.tsx`: custom hooks are often plain TypeScript files (`useBasket.ts`) and must follow the same rules.
+- Root config files (`eslint.config.js`, …) are excluded: no React there.
+
+### Rules in `recommended` (v7)
+
+| Rule                                                       | Catches                                                                                                                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rules-of-hooks`                                           | Hook called conditionally, in a loop, after an early return, or outside a component/hook.                                                            |
+| `exhaustive-deps` (warning)                                | A value used inside `useEffect`/`useMemo`/`useCallback` but missing from the dependency list.                                                        |
+| `set-state-in-effect`, `purity`, `refs`, `immutability`, … | Patterns the React Compiler can't optimise or that cause extra renders (setState directly in an effect, reading refs during render, mutating props). |
+
+`exhaustive-deps` is a warning in the preset, but our `--max-warnings=0` makes it fail the run anyway.
+
+Version 7 includes the React Compiler's checks, which is why it brings ~40 packages (Babel, used to analyse components).
+
+### What it catches (real output)
+
+```tsx
+if (show) {
+  const [open] = useState(false);
+} // rules-of-hooks
+useEffect(() => {
+  setName(`user ${userId}`);
+}, []);
+//                ^ set-state-in-effect          ^ exhaustive-deps: userId missing
+
+// useCounter.ts
+if (!enabled) return 0;
+const [count] = useState(0); // rules-of-hooks: after early return
+```
+
+### Check yourself (4b)
+
+1. Why must hooks always be called in the same order? What goes wrong with a hook inside an `if`?
+2. Why does the hooks config match `.ts` files and not only `.tsx`?
+3. `exhaustive-deps` is a warning in the preset. Will `pnpm lint` still fail on it, and why?
+4. For `apps/storefront/src/App.tsx`, which config objects apply?
