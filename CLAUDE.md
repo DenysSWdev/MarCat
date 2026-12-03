@@ -41,3 +41,4 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - ESLint 10 (9 is EOL). TypeScript stays on 6.0 until typescript-eslint supports 7.
 - ESLint ignores are in `globalIgnores`; it does not read `.gitignore`.
 - React hooks rules (`eslint-plugin-react-hooks`, React team) apply to `.js/.jsx/.ts/.tsx` under `apps/` and `packages/`: custom hooks in `.ts` files count too.
+- Accessibility rules (`eslint-plugin-jsx-a11y`, `recommended`) apply to `.jsx/.tsx` under `apps/` and `packages/`. It declares ESLint <=9; the ESLint 10 peer exception in `pnpm-workspace.yaml` is intentional: remove it once jsx-a11y supports ESLint 10. Every dependency exception needs a reason and a removal condition.

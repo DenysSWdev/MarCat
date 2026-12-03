@@ -149,3 +149,82 @@ const [count] = useState(0); // rules-of-hooks: after early return
 2. Why does the hooks config match `.ts` files and not only `.tsx`?
 3. `exhaustive-deps` is a warning in the preset. Will `pnpm lint` still fail on it, and why?
 4. For `apps/storefront/src/App.tsx`, which config objects apply?
+
+## 4c — Accessibility (`eslint-plugin-jsx-a11y`)
+
+### Why
+
+Checks JSX markup for accessibility problems while you write it: images without `alt`, links used as buttons, clickable `<div>`s that keyboards can't reach, empty headings, invalid ARIA. 34 rules. The real storefront's audit found exactly these problems.
+
+### Choosing the original over the fork
+
+|                  | `eslint-plugin-jsx-a11y` (chosen)                    | `eslint-plugin-jsx-a11y-x` (fork) |
+| ---------------- | ---------------------------------------------------- | --------------------------------- |
+| Weekly downloads | ~58 million                                          | ~0.6 million                      |
+| Last release     | Oct 2024                                             | May 2026                          |
+| ESLint 10        | Not declared; PRs #1079/#1081 open. Works (verified) | Declared                          |
+
+Chosen: the original, the de facto standard (used by Next.js, Airbnb config), with far more users finding bugs. The cost is one documented exception (below). Exit plan: the fork has the same rules; switching is a one-line import change.
+
+Why relying on a slow-moving plugin is acceptable here: ARIA/HTML rules change slowly; it breaks loudly (CI red), not silently; it is a dev tool, never shipped to users; and lint is only the first a11y layer (axe in Storybook on Stage 2, axe in Playwright on Stage 14, manual PR checklist).
+
+### The peer-dependency exception (`pnpm-workspace.yaml`)
+
+```yaml
+peerDependencyRules:
+  allowedVersions:
+    # jsx-a11y 6.10.2 declares ESLint <=9 but works on ESLint 10 (verified in step 4c).
+    # Remove when jsx-a11y releases ESLint 10 support (PRs #1079 / #1081).
+    eslint-plugin-jsx-a11y>eslint: '10'
+```
+
+A **peer dependency** is a package a plugin expects you to have installed yourself (a plugin for ESLint needs _your_ ESLint). The plugin declares which versions it supports; pnpm warns when yours is outside that range. `eslint-plugin-jsx-a11y>eslint: '10'` means "for jsx-a11y's peer `eslint`, also accept 10". Every exception carries a reason and a removal condition.
+
+### Config
+
+```js
+// @ts-expect-error -- jsx-a11y ships no TypeScript types
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+…
+{
+  files: ['{apps,packages}/**/*.{jsx,tsx}'],
+  extends: [jsxA11y.flatConfigs.recommended],
+},
+```
+
+- Third config object, narrower than hooks: only `.jsx`/`.tsx`, because the rules need markup.
+- `@ts-expect-error`: the plugin has no type definitions, so `// @ts-check` would flag the import. `@ts-expect-error` silences exactly that error and **itself fails if the error ever disappears** (e.g. the plugin adds types), so it can't go stale. `@ts-ignore` is banned by `tseslint.configs.strict`; a description after `--` is required.
+
+### `recommended` vs `strict`
+
+`strict` turns the same rules on but drops exceptions for legitimate ARIA patterns. Of the 7 differences, most are like these:
+
+| Pattern                                      | recommended | strict |
+| -------------------------------------------- | ----------- | ------ |
+| `<ul role="listbox">` / `<li role="option">` | allowed     | error  |
+| `<div role="tabpanel" tabIndex={0}>`         | allowed     | error  |
+| `onKeyDown` on a `role="dialog"`             | allowed     | error  |
+
+Those patterns are what the WAI-ARIA Authoring Practices recommend for listboxes, tabs and dialogs, so `strict` would force disable comments on correct code. Chosen: **`recommended`**.
+
+### What it catches (real output)
+
+```tsx
+<img src="/products/123.jpg" />                          // alt-text
+<a href="javascript:void(0)" onClick={onAdd}>Add</a>     // anchor-is-valid: anchor used as a button
+<div onClick={onAdd}>Quick buy</div>                     // click-events-have-key-events,
+                                                         // no-static-element-interactions
+<h3></h3>                                                // heading-has-content
+<input type="number" />                                  // NOT caught: label may be elsewhere
+```
+
+### Limits
+
+Lint sees source code only, one file at a time. It can't check colour contrast, the rendered page (a `<label htmlFor>` in another component), focus order, or whether `alt` text is meaningful. Those are covered by axe (Storybook, Playwright) and manual testing.
+
+### Check yourself (4c)
+
+1. What is a peer dependency, and what exactly does `eslint-plugin-jsx-a11y>eslint: '10'` allow?
+2. Why does the a11y config match only `.jsx`/`.tsx`, while hooks also match `.ts`?
+3. Why `@ts-expect-error` and not `@ts-ignore` above the import?
+4. Name one problem jsx-a11y can't catch, and which later tool will.

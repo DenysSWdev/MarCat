@@ -1,3 +1,9 @@
 packages:
   - apps/*
   - packages/*
+
+peerDependencyRules:
+  allowedVersions:
+    # jsx-a11y 6.10.2 declares ESLint <=9 but works on ESLint 10 (verified in step 4c).
+    # Remove when jsx-a11y releases ESLint 10 support (PRs #1079 / #1081).
+    eslint-plugin-jsx-a11y>eslint: '10'
