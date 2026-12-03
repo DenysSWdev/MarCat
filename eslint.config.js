@@ -1,6 +1,8 @@
 // @ts-check
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+// @ts-expect-error -- jsx-a11y ships no TypeScript types
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
@@ -27,5 +29,12 @@ export default defineConfig(
   {
     files: ['{apps,packages}/**/*.{js,jsx,ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
+  },
+
+  // Accessibility: checks JSX markup (alt text, labels, keyboard support, valid ARIA).
+  // Only .jsx/.tsx: the rules need markup to look at.
+  {
+    files: ['{apps,packages}/**/*.{jsx,tsx}'],
+    extends: [jsxA11y.flatConfigs.recommended],
   },
 );
