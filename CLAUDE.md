@@ -43,3 +43,9 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - React hooks rules (`eslint-plugin-react-hooks`, React team) apply to `.js/.jsx/.ts/.tsx` under `apps/` and `packages/`: custom hooks in `.ts` files count too.
 - Accessibility rules (`eslint-plugin-jsx-a11y`, `recommended`) apply to `.jsx/.tsx` under `apps/` and `packages/`. It declares ESLint <=9; the ESLint 10 peer exception in `pnpm-workspace.yaml` is intentional: remove it once jsx-a11y supports ESLint 10. Every dependency exception needs a reason and a removal condition.
 - `eslint-config-prettier` must stay the **last** item in `eslint.config.js`. Prettier owns layout, ESLint owns quality; never add `eslint-plugin-prettier`.
+
+### 5. TypeScript — [docs/setup/05-typescript.md](docs/setup/05-typescript.md)
+
+- Shared compiler settings live in `tsconfig.base.json`; every package's `tsconfig.json` extends it and only adds what it needs (JSX, DOM, types). Keep strictness in the base.
+- `strict` + `noUncheckedIndexedAccess`: handle `undefined` from `array[i]` / `record[key]` with a real check, not `!`.
+- `tsc` only type-checks (`noEmit`); Vite builds. `pnpm typecheck` runs it; the root project covers the root `*.js` config files.
