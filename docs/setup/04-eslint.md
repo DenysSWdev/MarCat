@@ -228,3 +228,36 @@ Lint sees source code only, one file at a time. It can't check colour contrast, 
 2. Why does the a11y config match only `.jsx`/`.tsx`, while hooks also match `.ts`?
 3. Why `@ts-expect-error` and not `@ts-ignore` above the import?
 4. Name one problem jsx-a11y can't catch, and which later tool will.
+
+## 4d — Peace with Prettier (`eslint-config-prettier`)
+
+### Why
+
+Some ESLint rules are about layout (indentation, quotes, semicolons, line breaks). If one is on and disagrees with Prettier, they fight: Prettier formats, ESLint complains, you "fix" it, Prettier changes it back. Division of labour: **Prettier owns layout, ESLint owns quality.** `eslint-config-prettier` is a config (no rules of its own) that switches off every rule that touches layout.
+
+### Config
+
+```js
+import prettier from 'eslint-config-prettier/flat';
+…
+  // Must stay last: turns off any rule above that would fight Prettier over formatting.
+  prettier,
+```
+
+It must be **last**: later config objects override earlier ones, so it can only switch off what came before it.
+
+### What it changes today (honest numbers)
+
+Its own check (`pnpm exec eslint-config-prettier <file>`) found **no conflicting rules** in our setup, only one "special" rule: `no-unexpected-multiline` (from `js.configs.recommended`), which can clash with Prettier in rare cases; it is now off. The final config shows ~380 rules "off", but almost all of them were never on: the package lists every known formatting rule from ESLint and popular plugins.
+
+Modern presets no longer include formatting rules (ESLint and typescript-eslint moved them out), so today it is mostly **insurance**: any plugin added later that carries formatting rules is neutralised automatically, as long as `prettier` stays last.
+
+Not to be confused with `eslint-plugin-prettier`, which runs Prettier _inside_ ESLint and reports formatting as lint errors. Prettier's own docs advise against it (slow, noisy red squiggles for spacing). We run Prettier separately (`pnpm format:check`).
+
+Version 10.1.9: the one pnpm's `minimumReleaseAge` held back on 27 Nov because it was hours old. It is a week old now, so it installs without an exception.
+
+### Check yourself (4d)
+
+1. Why must `prettier` be the last item in the config?
+2. What is the difference between `eslint-config-prettier` and `eslint-plugin-prettier`, and which do we use?
+3. Today it switches off only one rule that was actually on. Why keep it?

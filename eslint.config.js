@@ -1,5 +1,6 @@
 // @ts-check
 import js from '@eslint/js';
+import prettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
 // @ts-expect-error -- jsx-a11y ships no TypeScript types
 import jsxA11y from 'eslint-plugin-jsx-a11y';
@@ -37,4 +38,7 @@ export default defineConfig(
     files: ['{apps,packages}/**/*.{jsx,tsx}'],
     extends: [jsxA11y.flatConfigs.recommended],
   },
+
+  // Must stay last: turns off any rule above that would fight Prettier over formatting.
+  prettier,
 );
