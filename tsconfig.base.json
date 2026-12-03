@@ -1,0 +1,23 @@
+// Shared TypeScript settings. Every package's tsconfig extends this file.
+{
+  "compilerOptions": {
+    // Language: modern JavaScript that Node 24 and current browsers run natively.
+    "target": "es2024",
+    "lib": ["es2024"],
+
+    // Modules: code is bundled (Vite), so resolve imports the way bundlers do.
+    "module": "preserve",
+    "moduleDetection": "force",
+    "verbatimModuleSyntax": true,
+    "noUncheckedSideEffectImports": true,
+    "types": [],
+
+    // Strictness
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+
+    // Output: tsc only checks types; Vite produces the JavaScript.
+    "noEmit": true,
+    "skipLibCheck": true
+  }
+}

@@ -1,0 +1,11 @@
+// Root project: type-checks the config files in the repo root (eslint.config.js, prettier.config.js).
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // Root config files are run directly by Node, not bundled.
+    "module": "nodenext",
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["*.js"]
+}
