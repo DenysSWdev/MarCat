@@ -57,3 +57,10 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - Commit messages are checked against `@commitlint/config-conventional`: `type(scope): description`, imperative, lowercase, no full stop.
 - Scopes are free text for now; a `scope-enum` list comes once packages exist.
 - pnpm is strict: import only packages declared in your own `package.json`, even if they are installed indirectly.
+
+### 7. lefthook — [docs/setup/07-lefthook.md](docs/setup/07-lefthook.md)
+
+- Git hooks live in `lefthook.yml`. `pre-commit`: Prettier (`--write`, re-staged) then ESLint on staged files. `commit-msg`: commitlint.
+- Hooks install through the root `prepare` script on `pnpm install`. Dependencies run no install scripts: `allowBuilds` in `pnpm-workspace.yaml` lists each one explicitly, denied unless there is a reason.
+- `tsc` is not in the hooks (whole-project check, too slow); CI runs it.
+- Fix the hook failure instead of `--no-verify`; CI runs the same checks.
