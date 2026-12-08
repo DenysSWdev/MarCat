@@ -1,0 +1,21 @@
+# Git hooks. `pnpm install` installs them (the `prepare` script runs `lefthook install`).
+
+# Before the commit is created: format, then lint, only the staged files.
+pre-commit:
+  jobs:
+    - name: prettier
+      # --ignore-unknown: skip files Prettier has no parser for (.nvmrc, .cs, …).
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      # Re-stage the files Prettier fixed, so the commit gets the formatted version.
+      stage_fixed: true
+
+    - name: eslint
+      glob: '*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'
+      # --no-warn-ignored: a staged file under globalIgnores would otherwise warn and fail --max-warnings=0.
+      run: pnpm exec eslint --max-warnings=0 --no-warn-ignored {staged_files}
+
+# After the message is written: check it. {1} is the file Git stores the message in.
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
