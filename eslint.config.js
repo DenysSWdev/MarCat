@@ -2,7 +2,6 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
-// @ts-expect-error -- jsx-a11y ships no TypeScript types
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
@@ -16,9 +15,16 @@ export default defineConfig(
     files: ['**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}'],
     extends: [
       js.configs.recommended, // ESLint's core rules for likely bugs
-      tseslint.configs.strict, // TypeScript rules: likely bugs + risky patterns
-      tseslint.configs.stylistic, // TypeScript rules: one consistent way to write things
+      tseslint.configs.strictTypeChecked, // TypeScript rules: likely bugs + risky patterns, using types
+      tseslint.configs.stylisticTypeChecked, // TypeScript rules: one consistent way to write things, using types
     ],
+    languageOptions: {
+      parserOptions: {
+        // Give ESLint the types: each file is checked with the tsconfig that includes it.
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
     rules: {
       // Always === / !==. Loose == converts types first ('0' == 0 is true).
       eqeqeq: ['error', 'always'],

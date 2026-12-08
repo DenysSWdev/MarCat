@@ -5,7 +5,9 @@
     // Root config files are run directly by Node, not bundled.
     "module": "nodenext",
     "allowJs": true,
-    "checkJs": true
+    "checkJs": true,
+    // Node's APIs (e.g. import.meta.dirname in eslint.config.js).
+    "types": ["node"]
   },
   "include": ["*.js"]
 }

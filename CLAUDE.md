@@ -49,3 +49,5 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - Shared compiler settings live in `tsconfig.base.json`; every package's `tsconfig.json` extends it and only adds what it needs (JSX, DOM, types). Keep strictness in the base.
 - `strict` + `noUncheckedIndexedAccess`: handle `undefined` from `array[i]` / `record[key]` with a real check, not `!`.
 - `tsc` only type-checks (`noEmit`); Vite builds. `pnpm typecheck` runs it; the root project covers the root `*.js` config files.
+- ESLint is type-aware (`strictTypeChecked`, `stylisticTypeChecked`, `projectService`): every linted TS file must be included by some `tsconfig.json`.
+- Node types (`@types/node`) only where code runs in Node (root config files); never in browser packages. Prefer `@types/*` packages over `@ts-expect-error` for untyped libraries.

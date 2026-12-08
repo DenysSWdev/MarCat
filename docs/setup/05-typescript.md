@@ -88,3 +88,69 @@ pnpm typecheck
 2. If Vite produces the JavaScript, what is `tsc` for, and what does `noEmit` do?
 3. With `noUncheckedIndexedAccess`, what is the type of `prices[0]` for `prices: number[]`, and how do you use it safely?
 4. Why does the root tsconfig use `module: nodenext` while the base uses `preserve`?
+
+## 5b — Type-aware lint rules
+
+### What changes
+
+Until now ESLint saw each file's text and structure only. With `projectService`, typescript-eslint asks TypeScript for the **type of every value**, which unlocks rules that are impossible without types.
+
+```js
+extends: [
+  js.configs.recommended,
+  tseslint.configs.strictTypeChecked,    // was: strict
+  tseslint.configs.stylisticTypeChecked, // was: stylistic
+],
+languageOptions: {
+  parserOptions: {
+    projectService: true,
+    tsconfigRootDir: import.meta.dirname,
+  },
+},
+```
+
+| Part                   | Meaning                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `*TypeChecked` presets | The same rules as before **plus** the ones that need types.                                                                                                  |
+| `projectService: true` | For each file, find the nearest `tsconfig.json` that includes it and use that project's types (the same service VS Code uses). Works across packages.        |
+| `tsconfigRootDir`      | Where to start looking: the repo root. `import.meta.dirname` is the folder of `eslint.config.js` (a Node API, hence `types: ["node"]` in the root tsconfig). |
+
+**Every linted TS file must belong to a tsconfig.** A file no tsconfig includes can't get types, and ESLint fails with a parsing error. On Stage 2, `packages/ui/tsconfig.json` must include everything in that package.
+
+### Types that were missing
+
+The stricter rules immediately found two `any` sources in `eslint.config.js`:
+
+| Error                                          | Fix                                                                                                                                                                               |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jsxA11y` is `any` (`no-unsafe-member-access`) | `@types/eslint-plugin-jsx-a11y` (community types from DefinitelyTyped). The `@ts-expect-error` from step 4c then reported itself as unused and was removed.                       |
+| `import.meta.dirname` unknown                  | `@types/node` (version 24, to match our Node) plus `"types": ["node"]` in the root `tsconfig.json` only. App packages don't get Node types: browser code shouldn't use Node APIs. |
+
+`@types/*` packages contain only type descriptions (`.d.ts`), no code. DefinitelyTyped is the community repository that publishes them for libraries that ship without types.
+
+### What it catches (real output)
+
+```ts
+saveBasket(lines);                    // no-floating-promises: promise never awaited, errors vanish
+`${lines.length + 'items'}`           // restrict-plus-operands: number + string
+const count = 0; count ? '' : '…'     // no-unnecessary-condition: always falsy
+if (line && line.price)               // prefer-optional-chain: line?.price
+```
+
+`no-floating-promises` is the most valuable: an un-awaited `fetch` that fails produces no error anywhere. Fix with `await`, or `void saveBasket(lines)` to say "fire and forget, on purpose".
+
+### Cost (measured)
+
+| Lint mode            | Time (`eslint .`, 2 root files) |
+| -------------------- | ------------------------------- |
+| Plain (step 4)       | ~0.4 s                          |
+| Type-aware (step 5b) | ~0.8 s                          |
+
+About 2× here. On big monorepos it can reach minutes; the fixes are linting only staged files in the pre-commit hook, caching per package in CI (Turborepo later), and TypeScript 7 (~10× faster type checking) once typescript-eslint supports it.
+
+### Check yourself (5b)
+
+1. What can a type-aware rule see that a plain rule can't? Give one example.
+2. What does `projectService: true` do, and what happens to a `.ts` file that no tsconfig includes?
+3. Why does only the root tsconfig get `types: ["node"]`, not the base?
+4. `saveBasket(lines)` returns a promise. What does `no-floating-promises` want, and what are the two ways to satisfy it?

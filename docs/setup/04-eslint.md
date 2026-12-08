@@ -193,7 +193,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 ```
 
 - Third config object, narrower than hooks: only `.jsx`/`.tsx`, because the rules need markup.
-- `@ts-expect-error`: the plugin has no type definitions, so `// @ts-check` would flag the import. `@ts-expect-error` silences exactly that error and **itself fails if the error ever disappears** (e.g. the plugin adds types), so it can't go stale. `@ts-ignore` is banned by `tseslint.configs.strict`; a description after `--` is required.
+- `@ts-expect-error`: the plugin has no type definitions, so `// @ts-check` would flag the import. `@ts-expect-error` silences exactly that error and **itself fails if the error ever disappears** (e.g. the plugin adds types), so it can't go stale. `@ts-ignore` is banned by `tseslint.configs.strict`; a description after `--` is required. **Update (step 5b):** community types exist (`@types/eslint-plugin-jsx-a11y`); installing them made TypeScript report `Unused '@ts-expect-error' directive`, exactly as designed, and the comment was removed.
 
 ### `recommended` vs `strict`
 
