@@ -51,3 +51,9 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - `tsc` only type-checks (`noEmit`); Vite builds. `pnpm typecheck` runs it; the root project covers the root `*.js` config files.
 - ESLint is type-aware (`strictTypeChecked`, `stylisticTypeChecked`, `projectService`): every linted TS file must be included by some `tsconfig.json`.
 - Node types (`@types/node`) only where code runs in Node (root config files); never in browser packages. Prefer `@types/*` packages over `@ts-expect-error` for untyped libraries.
+
+### 6. commitlint — [docs/setup/06-commitlint.md](docs/setup/06-commitlint.md)
+
+- Commit messages are checked against `@commitlint/config-conventional`: `type(scope): description`, imperative, lowercase, no full stop.
+- Scopes are free text for now; a `scope-enum` list comes once packages exist.
+- pnpm is strict: import only packages declared in your own `package.json`, even if they are installed indirectly.
