@@ -64,3 +64,10 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - Hooks install through the root `prepare` script on `pnpm install`. Dependencies run no install scripts: `allowBuilds` in `pnpm-workspace.yaml` lists each one explicitly, denied unless there is a reason.
 - `tsc` is not in the hooks (whole-project check, too slow); CI runs it.
 - Fix the hook failure instead of `--no-verify`; CI runs the same checks.
+
+### 8. CI — [docs/setup/08-ci.md](docs/setup/08-ci.md)
+
+- `.github/workflows/ci.yml`, one job named `ci` (the `protect-main` ruleset requires that name: don't rename it). Runs on PRs and on pushes to `main`.
+- Steps reuse the package scripts (`format:check`, `lint`, `typecheck`), so CI and laptop check the same way. commitlint checks every commit in a PR.
+- Actions are pinned to a commit SHA with the version in a comment. `permissions: contents: read` unless a job needs more.
+- Pass `${{ }}` values to scripts through `env`, never inline in `run:`.
