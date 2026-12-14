@@ -71,3 +71,9 @@ Detailed walkthroughs (what, why, how to redo it by hand) live in `docs/setup/`.
 - Steps reuse the package scripts (`format:check`, `lint`, `typecheck`), so CI and laptop check the same way. commitlint checks every commit in a PR.
 - Actions are pinned to a commit SHA with the version in a comment. `permissions: contents: read` unless a job needs more.
 - Pass `${{ }}` values to scripts through `env`, never inline in `run:`.
+
+### 9. PR template — [docs/setup/09-pr-template.md](docs/setup/09-pr-template.md)
+
+- `.github/pull_request_template.md` pre-fills every PR (from `main` only). Fill in "What and why" and "How to check"; the reason for a change lives in the PR.
+- UI changes go through the manual accessibility checklist (keyboard, focus, screen reader, forms, zoom, colour, motion): the part lint and axe can't judge. No UI change: write "No UI changes".
+- The checklist holds only what CI can't check.
